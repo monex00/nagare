@@ -161,7 +161,7 @@ def main():
     if not token:
         raise SystemExit("set GITHUB_TOKEN")
     snap = fetch(token, a.login)
-    with open(a.output, "w") as f:
+    with open(a.output, "w", encoding="utf-8") as f:
         json.dump(snap, f, indent=1)
     print(f"{a.output}: {len(snap['repos'])} repos, {sum(d['count'] for d in snap['days'])} contributions")
 

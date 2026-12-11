@@ -104,7 +104,32 @@ GITHUB_TOKEN=$(gh auth token) \
   python -m nagare snapshot.json -o nagare.svg --group-by language
 python tools/sample.py -o demo/sample.json                # the sample used above
 python tools/sample.py --by-language -o demo/sample-language.json
-python tools/preview.py nagare.svg out/ --video 12     # playwright + ffmpeg
+```
+
+### Preview the SVG
+
+`tools/preview.py` renders the animated SVG in headless Chromium, so you can
+look at a card before embedding it in a profile. It needs Playwright and its
+Chromium build, installed once:
+
+```sh
+python -m pip install playwright
+python -m playwright install chromium
+```
+
+One still frame, 2.4 seconds into the animation, in the dark scheme:
+
+```sh
+python tools/preview.py nagare.svg out/ --times 2.4 --scheme dark --scale 2
+# -> out/dark-002.4.png
+```
+
+`--times` takes several moments (`--times 0 3 6`), and `--scheme both` (the
+default) renders light and dark. Only `--video` needs [ffmpeg](https://ffmpeg.org)
+on the `PATH`:
+
+```sh
+python tools/preview.py nagare.svg out/ --video 12      # out/preview-<scheme>.mp4
 ```
 
 ## License

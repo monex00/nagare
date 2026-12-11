@@ -1,7 +1,14 @@
 """Render frames of an animated SVG with Chromium and optionally encode a video.
 
-python tools/preview.py koi-pond.svg out/ --times 0 3 6      -> PNG stills
-python tools/preview.py koi-pond.svg out/ --video 12          -> out/preview-<scheme>.mp4
+Setup, once:
+    python -m pip install playwright
+    python -m playwright install chromium
+
+python tools/preview.py nagare.svg out/ --times 2.4 --scheme dark   -> out/dark-002.4.png
+python tools/preview.py nagare.svg out/ --times 0 3 6               -> PNG stills, light and dark
+python tools/preview.py nagare.svg out/ --video 12                  -> out/preview-<scheme>.mp4
+
+Only --video needs ffmpeg on the PATH.
 """
 import argparse
 import pathlib
