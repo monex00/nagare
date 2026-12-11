@@ -100,7 +100,7 @@ def main():
     }
     if a.by_language:
         snap = by_language(snap, {r["id"]: {LANGUAGES[r["name"]]: 1} for r in repos})
-    with open(a.output, "w") as f:
+    with open(a.output, "w", encoding="utf-8") as f:
         json.dump(snap, f)
     print(a.output, [(r["name"], r["contributions"], r["last_contribution"]) for r in snap["repos"]])
 

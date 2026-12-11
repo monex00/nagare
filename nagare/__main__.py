@@ -16,12 +16,12 @@ def main():
     ap.add_argument("--group-by", choices=["repo", "language"], default="repo",
                     help="one current per repository, or one per language")
     a = ap.parse_args()
-    with open(a.snapshot) as f:
+    with open(a.snapshot, encoding="utf-8") as f:
         snap = json.load(f)
     if a.group_by == "language":
         snap = regroup(snap, token_from_env())
     svg = render(snap, a.theme)
-    with open(a.output, "w") as f:
+    with open(a.output, "w", encoding="utf-8") as f:
         f.write(svg)
     print(f"{a.output}: {len(svg) / 1024:.0f} KB")
 
