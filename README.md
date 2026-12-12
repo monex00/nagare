@@ -95,11 +95,26 @@ token: the action passes its own. With a personal token that can read private
 repositories, their work joins the current of their language, so the language
 shows while the name never does.
 
+### Preview a date range
+
+To look at a calendar year or a quarter without touching the graphic on your
+profile, copy [examples/preview-workflow.yml](examples/preview-workflow.yml) to
+`.github/workflows/nagare-preview.yml` in your profile repository. Run it from
+the Actions tab with a first and last day: the SVG is attached to the run as an
+artifact, which expires after a day (`retention-days`), and nothing is
+committed.
+
+A range covers between 28 days and one year, GitHub's limit for a single query.
+Days still to come are left out. The river spans the whole range, and depth,
+ripples and the vermilion koi are read from its last day instead of today.
+
 ## Run locally
 
 ```sh
 GITHUB_TOKEN=$(gh auth token) python -m nagare.fetch <login> -o snapshot.json
 python -m nagare snapshot.json -o nagare.svg            # --theme auto|paper|night
+GITHUB_TOKEN=$(gh auth token) \
+  python -m nagare.fetch <login> --from 2025-01-01 --to 2025-03-31 -o snapshot.json
 GITHUB_TOKEN=$(gh auth token) \
   python -m nagare snapshot.json -o nagare.svg --group-by language
 python tools/sample.py -o demo/sample.json                # the sample used above
