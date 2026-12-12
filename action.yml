@@ -13,6 +13,12 @@ inputs:
   group-by:
     description: repo (one current per repository) or language (one current per language).
     default: repo
+  from:
+    description: First day to draw, YYYY-MM-DD. Empty draws the rolling year up to today.
+    default: ""
+  to:
+    description: Last day to draw, YYYY-MM-DD, at most a year after from. Empty means today.
+    default: ""
   token:
     description: Token for the GraphQL API. A PAT with read:user also counts private activity.
     default: ${{ github.token }}
@@ -26,8 +32,11 @@ runs:
       env:
         GITHUB_TOKEN: ${{ inputs.token }}
         PYTHONPATH: ${{ github.action_path }}
+        FROM: ${{ inputs.from }}
+        TO: ${{ inputs.to }}
       run: |
         mkdir -p "$(dirname '${{ inputs.output }}')"
-        python -m nagare.fetch "${{ inputs.login }}" -o "$RUNNER_TEMP/snapshot.json"
+        python -m nagare.fetch "${{ inputs.login }}" -o "$RUNNER_TEMP/snapshot.json" \
+          ${FROM:+--from "$FROM"} ${TO:+--to "$TO"}
         python -m nagare "$RUNNER_TEMP/snapshot.json" -o "${{ inputs.output }}" --theme "${{ inputs.theme }}" \
           --group-by "${{ inputs.group-by }}"

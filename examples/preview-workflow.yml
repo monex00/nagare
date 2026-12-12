@@ -1,0 +1,30 @@
+# .github/workflows/nagare-preview.yml in your profile repository (<login>/<login>)
+# Draws a chosen date range as a downloadable artifact. Nothing is committed,
+# so the graphic on your profile stays as it is.
+name: nagare preview
+on:
+  workflow_dispatch:
+    inputs:
+      from:
+        description: First day, YYYY-MM-DD
+        required: true
+      to:
+        description: Last day, YYYY-MM-DD, at most a year later (empty for today)
+permissions:
+  contents: read
+jobs:
+  preview:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: monex00/nagare@main
+        with:
+          token: ${{ secrets.NAGARE_TOKEN || github.token }}
+          from: ${{ inputs.from }}
+          to: ${{ inputs.to }}
+          output: nagare-preview.svg
+      - uses: actions/upload-artifact@v7
+        with:
+          path: nagare-preview.svg
+          archive: false        # the SVG itself, not a zip
+          retention-days: 1
+          if-no-files-found: error

@@ -1,6 +1,7 @@
 """The year as a river.
 
-Time runs left to right, from a year ago to today. Every repository is a
+Time runs left to right, from a year ago to today (or over the range the
+snapshot was fetched for). Every repository is a
 current in the river: its width at a given point is how much you worked on it
 that week (contributions, smoothed with a Gaussian over neighbouring weeks,
 then square-rooted so light projects stay visible beside heavy ones).
@@ -49,18 +50,23 @@ def week_index(weeks, date: dt.date):
 def build_river(snap, repos, width, height, x0, x1, centre, max_thickness, gap=3.0, step=5):
     observed = dt.date.fromisoformat(snap["observed_on"])
     last_monday = observed - dt.timedelta(days=observed.weekday())
-    weeks = [last_monday - dt.timedelta(weeks=51 - i) for i in range(52)]
-    # time axis: recent months get more room (slope 0.6 a year ago, 1.4 today)
+    n = 52
+    if snap.get("from"):                # a chosen range: every week it touches
+        first = dt.date.fromisoformat(snap["from"])
+        n = (last_monday - (first - dt.timedelta(days=first.weekday()))).days // 7 + 1
+    end = n - 1
+    weeks = [last_monday - dt.timedelta(weeks=end - i) for i in range(n)]
+    # time axis: recent months get more room (slope 0.6 at the start, 1.4 at the end)
     warp = lambda t: 0.6 * t + 0.4 * t * t
-    week_x = [x0 + (x1 - x0) * warp(i / 51) for i in range(52)]
-    table = [(x0 + (x1 - x0) * warp(k / 2000), 51 * k / 2000) for k in range(2001)]
+    week_x = [x0 + (x1 - x0) * warp(i / end) for i in range(n)]
+    table = [(x0 + (x1 - x0) * warp(k / 2000), end * k / 2000) for k in range(2001)]
 
     def week_at(x):
         """Fractional week index at screen x, extended linearly past both ends."""
         if x <= table[0][0]:
-            return (x - x0) / ((x1 - x0) * 0.6 / 51)
+            return (x - x0) / ((x1 - x0) * 0.6 / end)
         if x >= table[-1][0]:
-            return 51 + (x - x1) / ((x1 - x0) * 1.4 / 51)
+            return end + (x - x1) / ((x1 - x0) * 1.4 / end)
         lo, hi = 0, len(table) - 1
         while hi - lo > 1:
             m = (lo + hi) // 2
@@ -72,7 +78,7 @@ def build_river(snap, repos, width, height, x0, x1, centre, max_thickness, gap=3
         return ua + (ub - ua) * (x - xa) / (xb - xa)
 
     def weekly_from(days):
-        out = [0] * 52
+        out = [0] * n
         for d in days:
             i = week_index(weeks, dt.date.fromisoformat(d["date"]))
             if i is not None:
