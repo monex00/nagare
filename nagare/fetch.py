@@ -145,13 +145,45 @@ def snapshot(calendar_user: dict, window_results: list) -> dict:
     }
 
 
+def year_after(d: dt.date) -> dt.date:
+    """The same day a year later; 29 February moves to 1 March."""
+    try:
+        return d.replace(year=d.year + 1)
+    except ValueError:
+        return dt.date(d.year + 1, 3, 1)
+
+
+def check_range(first: dt.date, last: dt.date | None, today: dt.date) -> dt.date:
+    """The last day to fetch, or a clear error when first to last cannot be drawn.
+
+    A range runs from first to last, both included, and last defaults to today.
+    It may cover at most one year (2025-01-01 to 2025-12-31), the most GitHub
+    returns in one query, and at least MIN_RANGE_DAYS up to today; days after
+    today are left out.
+    """
+    if first > today:
+        raise SystemExit(f"from {first} is in the future")
+    if last and last < first:
+        raise SystemExit(f"to {last} is before from {first}")
+    limit = year_after(first) - dt.timedelta(days=1)
+    if (last or today) > limit:
+        if last:
+            raise SystemExit(f"{first} to {last} is longer than a year, the most GitHub returns at once: "
+                             f"end it by {limit}")
+        raise SystemExit(f"from {first} to today is longer than a year, the most GitHub returns at once: "
+                         f"set to as well, {limit} at the latest")
+    last = min(last or today, today)
+    n = (last - first).days + 1
+    if n < MIN_RANGE_DAYS:
+        raise SystemExit(f"{first} to {last} covers {n} day{'s' * (n != 1)} up to today; "
+                         f"a range needs at least {MIN_RANGE_DAYS}")
+    return last
+
+
 def fetch(token: str, login: str, first: dt.date | None = None, last: dt.date | None = None) -> dict:
     """The rolling year up to now, or the days from first to last (default today) when first is given."""
     if first:
-        today = dt.date.today()
-        last = min(last or today, today)
-        if (last - first).days + 1 < MIN_RANGE_DAYS:
-            raise SystemExit(f"the range must cover at least {MIN_RANGE_DAYS} days up to today, got {first} to {last}")
+        last = check_range(first, last, dt.date.today())
         spans = range_windows(first, last)
         bounds = {"from": iso(spans[0][0]), "to": iso(spans[-1][1])}
     else:

@@ -104,8 +104,9 @@ the Actions tab with a first and last day: the SVG is attached to the run as an
 artifact, which expires after a day (`retention-days`), and nothing is
 committed.
 
-A range covers between 28 days and one year, GitHub's limit for a single query.
-Days still to come are left out. The river spans the whole range, and depth,
+A range covers between 28 days and one year (2025-01-01 to 2025-12-31 at
+most), GitHub's limit for a single query; the run stops with an error when the
+dates are reversed or too far apart. Days still to come are left out. The river spans the whole range, and depth,
 ripples and the vermilion koi are read from its last day instead of today.
 
 ## Run locally
