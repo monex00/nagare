@@ -110,13 +110,14 @@ def render(snap: dict, theme: str = "auto") -> str:
 
     months = []
     seen = set()
+    end = len(river.weeks) - 1
     for wi, (wk, wx) in enumerate(zip(river.weeks, river.week_x)):
         first = wk + dt.timedelta(days=(7 - wk.weekday()) % 7)
         m = (wk + dt.timedelta(days=6)).replace(day=1)
         if m in seen or not (wk <= m <= wk + dt.timedelta(days=6)):
             continue
         seen.add(m)
-        step = river.week_x[min(wi + 1, 51)] - river.week_x[min(wi, 50)]
+        step = river.week_x[min(wi + 1, end)] - river.week_x[min(wi, end - 1)]
         x = wx + (m - wk).days / 7 * step
         if x > W - 90:
             continue
@@ -188,8 +189,11 @@ def render(snap: dict, theme: str = "auto") -> str:
         wd = dt.date.fromisoformat(d["date"]).weekday()
         ripples.append(ripple_svg(x1 + rr.uniform(-30, 10), river.centre + (wd - 3) * 22 + rr.uniform(-8, 8), i, len(recent)))
 
-    total = sum(d["count"] for d in days[-365:])
-    caption = f"{login}  ·  a year of work as a river, oldest on the left  ·  {total:,} contributions"
+    first = snap.get("from")
+    total = sum(d["count"] for d in (days if first else days[-365:]))
+    period = f"{first} to {observed}" if first else "a year of work"
+    work = f"work from {period}" if first else "year of work"
+    caption = f"{login}  ·  {period} as a river, oldest on the left  ·  {total:,} contributions"
     if quiet >= 14:
         caption += f"  ·  still water, {quiet} quiet days"
 
@@ -209,7 +213,7 @@ def render(snap: dict, theme: str = "auto") -> str:
     )
     return (
         f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" width="{W}" height="{H}" '
-        f'role="img" aria-label="nagare: {login}\'s year of work as a river with koi">'
+        f'role="img" aria-label="nagare: {login}\'s {work} as a river with koi">'
         f'<title>{login} — nagare</title><style>{THEMES[theme]}{STYLE}</style><defs>{defs}</defs>'
         f'<rect class="bg" width="{W}" height="{H}"/>'
         f'<g mask="url(#fade)">{"".join(water)}</g>'
